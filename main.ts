@@ -15,10 +15,18 @@ const posts = data?.posts;
 if (!Array.isArray(posts) || posts.length < 1 || posts.length > 4) {
   throw new Error("POSTS.json must hold a posts list of 1 to 4 addresses");
 }
-const pattern = /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/\d+$/;
+const pattern = /^https:\/\/x\.com\/([A-Za-z0-9_]+)\/status\/\d+$/;
+let account: string | undefined;
 for (const post of posts) {
-  if (typeof post !== "string" || !pattern.test(post)) {
+  const match = typeof post === "string" ? pattern.exec(post) : null;
+  if (!match) {
     throw new Error(`not an X post address: ${post}`);
+  }
+  // The bounty takes posts from one public X account only.
+  if (account === undefined) {
+    account = match[1].toLowerCase();
+  } else if (match[1].toLowerCase() !== account) {
+    throw new Error(`posts must come from one X account, not ${account} and ${match[1]}`);
   }
 }
 if (new Set(posts).size !== posts.length) {
